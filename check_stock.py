@@ -10,7 +10,7 @@ import re
 import sys
 import urllib.request
 
-PRODUCT_URL = os.environ.get("PRODUCT_URL", "https://fuentes.store/product/winter-jacket")
+PRODUCT_URL = os.environ.get("PRODUCT_URL") or "https://fuentes.store/product/winter-jacket"
 # Comma-separated sizes to watch, e.g. "M,L". Empty = any size.
 WATCH_SIZES = {s.strip().upper() for s in os.environ.get("WATCH_SIZES", "").split(",") if s.strip()}
 NTFY_TOPIC = os.environ.get("NTFY_TOPIC", "")
