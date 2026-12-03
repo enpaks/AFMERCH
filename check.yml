@@ -1,0 +1,42 @@
+name: Restock check
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # every 15 minutes (GitHub may run it a few minutes late)
+  workflow_dispatch:
+    inputs:
+      test_alert:
+        description: "Send a test notification instead of checking"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # lets the job save state.json so you only get one alert per restock
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check stock
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          PRODUCT_URL: ${{ vars.PRODUCT_URL }}
+          WATCH_SIZES: ${{ vars.WATCH_SIZES }}
+        run: |
+          if [ "${{ inputs.test_alert }}" = "true" ]; then
+            python check_stock.py --test-alert
+          else
+            python check_stock.py
+          fi
+      - name: Save state
+        if: ${{ inputs.test_alert != true }}
+        run: |
+          git config user.name "restock-bot"
+          git config user.email "restock-bot@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet || (git commit -m "Update stock state" && git push)
