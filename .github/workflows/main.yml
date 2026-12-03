@@ -2,7 +2,7 @@ name: Restock check
 
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"   # every 15 min, off the busy :00/:15/:30/:45 marks
+    - cron: "2-59/5 * * * *"   # every 5 min (GitHub minimum), off the busy :00 marks
   workflow_dispatch:
     inputs:
       test_alert:
