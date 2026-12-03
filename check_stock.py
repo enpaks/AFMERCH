@@ -57,7 +57,7 @@ def notify(title, message, click_url):
     req = urllib.request.Request(
         f"https://ntfy.sh/{NTFY_TOPIC}",
         data=message.encode(),
-        headers={"Title": title, "Click": click_url, "Priority": "high", "Tags": "shopping_cart"},
+        headers={"Title": title, "Click": click_url, "Priority": "urgent", "Tags": "shopping_cart"},
     )
     urllib.request.urlopen(req, timeout=30).read()
     print("Alert sent:", message)
